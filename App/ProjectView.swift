@@ -68,6 +68,8 @@ struct ProjectView: View {
         .onChange(of: project.fileRevision) { sidebar.searchOutcome = nil }      // hits may name files that moved; the search tab reruns
         .task(id: project.zoteroLink?.target) { await project.runZoteroSync() }
         .sheet(isPresented: $layout.connectingZotero) { ZoteroConnectSheet(project: project, suggested: project.selectedFile.flatMap { $0.raw.lowercased().hasSuffix(".bib") ? $0 : nil }) }
+        .task(id: project.bookendsLink?.target) { await project.runBookendsSync() }
+        .sheet(isPresented: $layout.connectingBookends) { BookendsConnectSheet(project: project, suggested: project.selectedFile.flatMap { BookendsFormat(path: $0.raw) != nil ? $0 : nil }) }
         .onAppear {
             files.startWatching()
             actions.explainSelection = { [assistant, actions] in assistant.explainSelection(editor: actions) }
@@ -253,11 +255,12 @@ struct EditorPane: View {
                 MissingFileBanner(project: project, buffer: buffer)
                 ChangedOnDiskBanner(project: project, buffer: buffer)
                 ZoteroBanner(project: project, buffer: buffer)
+                BookendsBanner(project: project, buffer: buffer)
                 if showsBibForm {
                     BibEditorView(project: project, buffer: buffer, tables: tables, showsSource: Binding(get: { layout.bibSource }, set: { layout.bibSource = $0 }))
                 } else {
                     EditorView(project: project, buffer: buffer, tables: tables, actions: actions, marks: project.lintHints(in: buffer.path) + (inlineIssues ? project.diagnostics(in: buffer.path) : []), revealToken: project.selectionRequests,
-                               layout: layout, focusMode: layout.focus, readOnly: buffer.isZoteroManaged)
+                               layout: layout, focusMode: layout.focus, readOnly: buffer.isSynced)
                         .overlay(alignment: .topTrailing) {
                             if BibTeX.isFormEditable(buffer.path.raw) {
                                 Button("Show Form", systemImage: "list.bullet.rectangle") { layout.bibSource = false }

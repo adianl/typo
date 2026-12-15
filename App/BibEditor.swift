@@ -14,9 +14,10 @@ struct BibEditorView: View {
     @State private var adding = false
     @State private var creating = false
     @State private var connectingZotero = false
+    @State private var connectingBookends = false
 
-    /// Zotero fills the file: every sync would overwrite an edit made here.
-    private var readOnly: Bool { buffer.isZoteroManaged }
+    /// Zotero or Bookends fills the file: every sync would overwrite an edit made here.
+    private var readOnly: Bool { buffer.isSynced }
 
     var body: some View {
         let _ = project.bibliographyRevision        // reparse after every edit to the file, ours or the text view's
@@ -83,6 +84,7 @@ struct BibEditorView: View {
         .sheet(isPresented: $adding) { AddReferenceSheet(project: project, tables: tables) }
         .sheet(isPresented: $creating) { NewBibEntrySheet(usedKeys: Set(entries.map(\.key)), add: add) }
         .sheet(isPresented: $connectingZotero) { ZoteroConnectSheet(project: project, suggested: buffer.path) }
+        .sheet(isPresented: $connectingBookends) { BookendsConnectSheet(project: project, suggested: buffer.path) }
         .onAppear { if selection == nil, !entries.isEmpty { selection = 0 } }
         .onChange(of: buffer.path) { selection = BibTeX.entries(in: buffer.storage.string).isEmpty ? nil : 0 }
     }
@@ -105,6 +107,10 @@ struct BibEditorView: View {
             if project.zoteroLink == nil {
                 Button("Connect Zotero…", systemImage: "books.vertical") { connectingZotero = true }
                     .help("Fill a .bib file from your Zotero library")
+            }
+            if project.bookendsLink == nil {
+                Button("Connect Bookends…", systemImage: "books.vertical.circle") { connectingBookends = true }
+                    .help("Fill a bibliography file from your Bookends library")
             }
             Picker("View", selection: $showsSource) {
                 Label("Form", systemImage: "list.bullet.rectangle").tag(false)
