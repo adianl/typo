@@ -213,6 +213,8 @@ struct EditorPane: View {
     /// The last shown buffer: kept on screen while the next file is still opening, so the editor is not torn down
     /// and rebuilt for the moment `selectedBuffer` is nil.
     @State private var held: Buffer?
+    /// Counts the YAML files that turned out to be a bibliography, or no longer one, when they were shown again.
+    @State private var formChecks = 0
 
     /// The selected buffer, or while it opens the previous one.
     private var shownBuffer: Buffer? {
@@ -234,12 +236,17 @@ struct EditorPane: View {
         }
         .onGeometryChange(for: CGFloat.self, of: \.size.height) { layout.bottom.available = $0 }
         .onChange(of: project.selectedFile) { old, new in layout.firstFileChanged(from: old, to: new); sidebar.quickLook = nil }
-        .onChange(of: project.selectedBuffer, initial: true) { _, b in if let b { held = b } }
+        .onChange(of: project.selectedBuffer, initial: true) { _, b in
+            guard let b else { return }
+            held = b
+            if b.updateHayagriva() { formChecks += 1 }
+        }
     }
 
-    /// A `.bib` file shows the entry form unless the window switched to its source.
+    /// A bibliography file shows the entry form unless the window switched to its source.
     private var showsBibForm: Bool {
-        sidebar.quickLook == nil && !layout.bibSource && shownBuffer.map { BibTeX.isFormEditable($0.path.raw) } == true
+        let _ = formChecks
+        return sidebar.quickLook == nil && !layout.bibSource && shownBuffer?.hasBibliographyForm == true
     }
 
     /// The tab bar sits above the pane's banners and content.
@@ -262,10 +269,10 @@ struct EditorPane: View {
                     EditorView(project: project, buffer: buffer, tables: tables, actions: actions, marks: project.lintHints(in: buffer.path) + (inlineIssues ? project.diagnostics(in: buffer.path) : []), revealToken: project.selectionRequests,
                                layout: layout, focusMode: layout.focus, readOnly: buffer.isSynced)
                         .overlay(alignment: .topTrailing) {
-                            if BibTeX.isFormEditable(buffer.path.raw) {
+                            if buffer.hasBibliographyForm {
                                 Button("Show Form", systemImage: "list.bullet.rectangle") { layout.bibSource = false }
                                     .buttonStyle(.glass).padding(12)
-                                    .help("Edit the entries in a form")
+                                    .help(buffer.isFormReadOnly ? "Show the entries as a form" : "Edit the entries in a form")
                             }
                         }
                 }

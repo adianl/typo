@@ -3145,6 +3145,16 @@
         }
       }
     },
+    "Can't Read the Entries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einträge können nicht gelesen werden"
+          }
+        }
+      }
+    },
     "Connect Bookends…" : {
       "localizations" : {
         "de" : {
@@ -12231,6 +12241,16 @@
         }
       }
     },
+    "Read-only. To change an entry, switch to the source." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibgeschützt. Wechsle zum Quelltext, um einen Eintrag zu ändern."
+          }
+        }
+      }
+    },
     "Reading from Bookends" : {
       "localizations" : {
         "de" : {
@@ -13527,6 +13547,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ läuft"
+          }
+        }
+      }
+    },
+    "Show the entries as a form" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einträge als Formular anzeigen"
+          }
+        }
+      }
+    },
+    "Show the entries as a form or as YAML source" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einträge als Formular oder als YAML-Quelltext anzeigen"
           }
         }
       }
