@@ -25,8 +25,8 @@ struct BookendsBanner: View {
                     Label("Managed by Bookends", systemImage: "books.vertical.fill").fontWeight(.medium)
                     Text(details(link)).foregroundStyle(.secondary).lineLimit(1)
                     Spacer()
-                    if project.bookendsSyncing { ProgressView().controlSize(.small) }
-                    Button("Sync Now") { Task { await project.syncBookends() } }.buttonStyle(.glass).disabled(project.bookendsSyncing)
+                    if project.bookendsSyncing { ProgressView().controlSize(.small).accessibilityLabel("Reading from Bookends") }
+                    Button("Sync Now") { Task { await syncNow() } }.buttonStyle(.glass).disabled(project.bookendsSyncing)
                     Button("Disconnect") { project.disconnectBookends() }.buttonStyle(.glass)
                         .help("Stop syncing; the file stays as an ordinary bibliography")
                 }
@@ -40,11 +40,21 @@ struct BookendsBanner: View {
         }
     }
 
+    /// VoiceOver hears how a sync the user started ended; the ones in the background stay silent.
+    private func syncNow() async {
+        await project.syncBookends()
+        guard project.bookendsLink != nil else { return }       // disconnected meanwhile
+        announce(project.bookendsError ?? String(localized: "Synced with Bookends"))
+    }
+
     private func details(_ link: BookendsLink) -> String {
         let synced = link.lastSynced.map { String(localized: "Last synced \($0.formatted(.relative(presentation: .named)))") } ?? String(localized: "Not synced yet")
         return ([link.libraryName, synced] + [link.entryCount.map { String(localized: "\($0) entries") }].compactMap { $0 }).joined(separator: " \u{00B7} ")
     }
 }
+
+/// Speaks `message` in VoiceOver: text that appears away from its cursor goes unnoticed.
+private func announce(_ message: String) { AccessibilityNotification.Announcement(message).post() }
 
 /// Connect Bookends: the open library, the group, the format and the file it fills.
 struct BookendsConnectSheet: View {
@@ -106,7 +116,7 @@ struct BookendsConnectSheet: View {
             }
             .formStyle(.grouped)
             HStack {
-                if busy { ProgressView().controlSize(.small) }
+                if busy { ProgressView().controlSize(.small).accessibilityLabel("Reading from Bookends") }
                 Spacer()
                 SheetButtons(ok: "Connect", disabled: busy || library.isEmpty || targetPath == nil, cancel: { dismiss() }, action: { Task { await connect() } })
             }
@@ -138,6 +148,7 @@ struct BookendsConnectSheet: View {
                 group = link?.library == library ? groups.first { $0.id == link?.group?.id } : nil
             }
         } catch let e { error = e.localizedDescription }
+        if let error { announce(error) }
     }
 
     private func connect() async {
@@ -150,6 +161,6 @@ struct BookendsConnectSheet: View {
         defer { busy = false }
         await project.connectBookends(BookendsLink(library: library, group: group, target: targetPath))
         await project.syncBookends()
-        if let e = project.bookendsError { error = e } else { dismiss() }
+        if let e = project.bookendsError { error = e; announce(e) } else { dismiss() }
     }
 }

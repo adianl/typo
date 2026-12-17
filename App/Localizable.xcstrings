@@ -12231,6 +12231,16 @@
         }
       }
     },
+    "Reading from Bookends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liest aus Bookends"
+          }
+        }
+      }
+    },
     "Reads the libraries open in the Bookends app on this Mac. Typo only reads, never changes them." : {
       "localizations" : {
         "de" : {
@@ -15359,6 +15369,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jetzt synchronisieren"
+          }
+        }
+      }
+    },
+    "Synced with Bookends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Bookends synchronisiert"
           }
         }
       }
